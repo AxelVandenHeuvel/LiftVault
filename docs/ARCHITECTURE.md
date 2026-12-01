@@ -1,10 +1,12 @@
-# Architecture — RepVault
+# LiftVault architecture
+
+The Xcode target is still called RepVault, the app's original name.
 
 ## Overview
 A native iOS lift-tracking app built with **SwiftUI** and **SwiftData**. Users view a calendar, tap a date, and log workouts by applying reusable templates or adding individual movements. The interface is optimized for one-handed, thumb-zone usage.
 
 ## Tech Stack
-- **UI**: SwiftUI (iOS 17+)
+- **UI**: SwiftUI (iOS 26.1+)
 - **Persistence**: SwiftData (on-device, no server)
 - **Navigation**: `NavigationStack` with value-based `navigationDestination`
 - **Charts**: Swift Charts (MovementDetailView reps-over-time)
@@ -43,8 +45,8 @@ DailyLog
 ├── notes: String              (default "")
 ├── startTime: Date?           (set when first set is logged)
 ├── endTime: Date?             (set on each set logged, or when workout is finished)
-├── isFinished: Bool           (default false — explicit finish or auto-timeout)
-├── wasTimedOut: Bool          (default false — true when auto-timeout at 4h)
+├── isFinished: Bool           (default false - explicit finish or auto-timeout)
+├── wasTimedOut: Bool          (default false - true when auto-timeout at 5h)
 └── exercises: [LogExercise]       (cascade)
 
 LogExercise
@@ -72,9 +74,8 @@ LogSet
 
 ### Seeded Data
 On first launch (`RepVaultApp.init`):
-- 154 default `Movement` records across 11 categories (Chest, Back, Shoulders, Quads, Hamstrings, Glutes, Calves, Biceps, Triceps, Forearms, Core) — multi-target exercises use comma-separated categories
-- Two default `TemplateFolder`s: "My Templates" + "Starter Templates"
-- 6 starter templates: Push Day, Pull Day, Leg Day, Upper Body, Lower Body, Full Body
+- 154 default `Movement` records across 11 categories (Chest, Back, Shoulders, Quads, Hamstrings, Glutes, Calves, Biceps, Triceps, Forearms, Core) - multi-target exercises use comma-separated categories
+- One default `TemplateFolder`: "My Templates"
 - If the SwiftData schema changes, the old store is wiped and re-created
 
 ### Date Restrictions
@@ -112,7 +113,7 @@ RepVaultApp
     │   └── NavigationStack
     │       └── MovementLibraryView (search, category filter, movement list)
     │           ├── MovementDetailView (chart with time range filter)
-    │           └── AddMovementSheet (modal — create new movement)
+    │           └── AddMovementSheet (modal - create new movement)
     └── Tab 4: Stats
         └── NavigationStack
             └── StatsView (summary cards, bar charts, template usage)
@@ -137,7 +138,7 @@ RepVaultApp
 2. A **bottom floating action bar** provides thumb-zone access to "Add Movement" and "Template".
 3. Each exercise section shows its sets (reps x weight) with "Add Set" buttons.
 4. Sets are logged via paginated grid pickers (reps 1-30, weight 5-500 lbs in 5lb increments) or typed inline.
-5. **Plate calculator** toggles open via "Plates" button next to weight field — quick-add/subtract standard plates (45, 35, 25, 10, 5) or custom amounts, with +/- mode toggle and clear.
+5. **Plate calculator** toggles open via "Plates" button next to weight field - quick-add/subtract standard plates (45, 35, 25, 10, 5) or custom amounts, with +/- mode toggle and clear.
 6. Swipe-to-duplicate sets (fills empty template placeholder sets first, then appends new). Swipe-to-delete sets.
 7. **Reorder exercises** via up/down chevron buttons in edit mode (EditButton in toolbar).
 8. **Rest timer** auto-starts after adding/duplicating a set (default 90s, configurable 15s–5min via wheel picker).
@@ -146,7 +147,7 @@ RepVaultApp
    - Countdown with circular progress ring, skip button. Haptic buzz on finish.
    - **Live Activity** (Lock Screen + Dynamic Island) shows countdown when phone is locked.
    - Uses ActivityKit with `RestTimerAttributes` (shared between main app and widget extension).
-9. **Workout duration timer**: Live counting-up timer starts when first set is logged (`startTime`). Shows elapsed time in `M:SS` or `H:MM:SS` format. "Finish Workout" button stops the timer. Auto-timeout at 4 hours with warning haptic.
+9. **Workout duration timer**: Live counting-up timer starts when first set is logged (`startTime`). Shows elapsed time in `M:SS` or `H:MM:SS` format. "Finish Workout" button stops the timer. Auto-timeout at 5 hours with warning haptic.
 10. **Haptic feedback** fires on key actions (add set, duplicate, apply template, reorder, timer done, finish workout).
 11. **PR badges**: Crown icon for weight PRs, flame icon for rep PRs at a given weight.
 12. **AI-powered input** (iOS 26+): Tap the sparkle icon to describe a workout in natural language.
@@ -178,7 +179,7 @@ RepVaultApp
 2. Dropdown menu filters by category (All, Chest, Back, Shoulders, etc.).
 3. `.searchable` bar filters movements by name (case-insensitive).
 4. Each row is a `NavigationLink` that pushes to `MovementDetailView`.
-5. Toolbar "+" button presents `AddMovementSheet` — a form with name TextField and FlowLayout category capsule selector.
+5. Toolbar "+" button presents `AddMovementSheet` - a form with name TextField and FlowLayout category capsule selector.
 6. Swipe-to-delete with **two-step confirmation** (warns about data loss, then "are you sure?").
 
 ### Movement Detail (Reps Over Time Chart)
@@ -200,7 +201,7 @@ RepVaultApp
 ### Settings
 1. Gear icon in Calendar tab toolbar opens a settings sheet.
 2. **Dark mode toggle** (persisted via `@AppStorage`).
-3. **Color theme picker** with multiple palettes (Burgundy, Ocean, Forest, etc.) — each showing 3 preview circles.
+3. **Color theme picker** with multiple palettes (Burgundy, Purple, Blue, Forest) - each showing 3 preview circles.
 4. **CSV export**: Generates a CSV file with columns (Date, Template, Exercise, Set, Reps, Weight, Duration). Empty placeholder sets are excluded. Shared via `ShareLink`.
 
 ## UX Design Principles
@@ -214,7 +215,7 @@ RepVaultApp
 ## Visual Language
 - **Dark/Light mode** toggled via Settings (default dark), persisted via `@AppStorage("isDarkMode")`
 - **Theme.swift** provides centralized colors via `ColorPalette` enum:
-  - Multiple palettes: Burgundy (default), Ocean, Forest, Sunset, Lavender, Slate, etc.
+  - Multiple palettes: Burgundy (default), Purple, Blue, Forest
   - Each palette defines `primary`, `secondary`, `accent` colors
   - `Theme.primary`, `Theme.accent`, `Theme.secondary` resolve based on `@AppStorage("colorPalette")`
 - **Tracked uppercase headers**: Section labels use `.font(.caption.weight(.heavy)).tracking(1-2)`
@@ -226,8 +227,8 @@ RepVaultApp
 `TemplateColor` supports both named presets (red, orange, yellow, green, blue, purple, pink, teal, indigo) and **arbitrary hex strings** via `Color(hex:)` extension and `hexString(from:)` converter. Templates use SwiftUI `ColorPicker` for full color wheel selection.
 
 ## Assets
-- `Assets/AppIcon.png` — App icon (dumbbell on dark navy)
-- `Assets/CategoryIcons/` — 7 body part category icons
+- `Assets/AppIcon.png` - App icon (dumbbell on dark navy)
+- `Assets/CategoryIcons/` - 7 body part category icons
 
 ## File Map
 
@@ -256,9 +257,7 @@ RepVault/
 │   ├── WorkoutInputSheet.swift        AI natural language workout input (iOS 26+)
 │   └── TemplateColor.swift            Color palette helper (named + hex colors)
 ├── Theme.swift                        Centralized theme colors (multi-palette system)
-├── Assets/
-│   ├── AppIcon.png                    Generated app icon
-│   └── CategoryIcons/                 7 body part category icons
-├── CLAUDE.md                          AI assistant instructions
-└── ARCHITECTURE.md                    This file
+└── Assets/
+    ├── AppIcon.png                    Generated app icon
+    └── CategoryIcons/                 7 body part category icons
 ```
